@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Candle Blowout!</title>
+    <style>
+        body {
+            background-color: #0d1b2a;
+            color: #fff;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            transition: background-color 1.5s ease;
+        }
+
+        body.celebrate {
+            background-color: #1a0933; 
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+            transition: all 0.5s ease;
+        }
+
+        #start-btn {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            background-color: #ffb703;
+            border: none;
+            border-radius: 25px;
+            color: #023047;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 183, 3, 0.4);
+            transition: transform 0.2s;
+        }
+
+        #start-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Candle Styling */
+        .candle-container {
+            position: relative;
+            width: 100px;
+            height: 260px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            transition: opacity 0.8s ease;
+        }
+
+        .flame {
+            position: absolute;
+            top: 40px;
+            width: 30px;
+            height: 45px;
+            background: linear-gradient(to bottom, #ffea00, #ff7b00);
+            border-radius: 50% 50% 20% 20% / 60% 60% 40% 40%;
+            box-shadow: 0 0 20px #ff7b00, 0 0 40px #ffea00;
+            animation: flicker 0.1s infinite alternate;
+        }
+
+        .candle-body {
+            position: absolute;
+            top: 90px;
+            width: 40px;
+            height: 150px;
+            background: linear-gradient(to right, #e63946, #d62828);
+            border-radius: 5px;
+        }
+
+        .wick {
+            position: absolute;
+            top: 75px;
+            width: 4px;
+            height: 15px;
+            background-color: #333;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-1deg); }
+            100% { transform: scale(1.05) rotate(1deg); }
+        }
+
+        .candle-container.blown-out .flame {
+            display: none;
+        }
+
+        /* Surprise Container */
+        #surprise-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+            transition: all 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: absolute;
+        }
+
+        #surprise-container.show {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        .birthday-pic {
+            width: 250px;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 5px solid #ffb703;
+            box-shadow: 0 0 25px rgba(255, 183, 3, 0.6);
+            margin-bottom: 20px;
+        }
+
+        .hbd-text {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffb703;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .custom-message {
+            font-size: 1.2rem;
+            color: #fff;
+            text-align: center;
+            max-width: 80%;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="title">Make a Wish!</h1>
+    
+    <button id="start-btn">Light the Candle 🎂</button>
+
+    <audio id="bg-music" src="Melting short.mp3" loop></audio>
+
+    <div class="candle-container" id="candle-box">
+        <div class="flame" id="flame"></div>
+        <div class="wick"></div>
+        <div class="candle-body"></div>
+    </div>
+
+    <div id="surprise-container">
+        <img class="birthday-pic" src="Hbpic.jpg" alt="Birthday Celebration">
+        <div class="hbd-text">✨ Happy Birthday My Love! ✨</div>
+        <div class="I know you sometimes doubt my love for you, but I truly love you, ke anjete, and I wish you the happiest birthday ever. Happy Birthday!">
+            To an incredible friend! Wishing you a year ahead filled with love, laughter, and endless adventures. May all your wildest dreams come true today! 🥳🎉
+        </div>
+    </div>
+
+    <script>
+        const startBtn = document.getElementById('start-btn');
+        const candleBox = document.getElementById('candle-box');
+        const surpriseContainer = document.getElementById('surprise-container');
+        const title = document.getElementById('title');
+        const bgMusic = document.getElementById('bg-music');
+        const body = document.body;
+
+        startBtn.addEventListener('click', async () => {
+            startBtn.style.display = 'none';
+            candleBox.style.display = 'flex';
+
+            // Start playing the music immediately on button click
+            bgMusic.volume = 0.6; // Set volume to 60% (adjust as needed)
+            bgMusic.play().catch(error => {
+                console.log("Audio playback failed to auto-start:", error);
+            });
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const analyser = audioContext.createAnalyser();
+                const microphone = audioContext.createMediaStreamSource(stream);
+                
+                analyser.fftSize = 256;
+                const bufferLength = analyser.frequencyBinCount;
+                const dataArray = new Uint8Array(bufferLength);
+                
+                microphone.connect(analyser);
+
+                function checkBlow() {
+                    analyser.getByteFrequencyData(dataArray);
+                    
+                    let sum = 0;
+                    for (let i = 0; i < bufferLength; i++) {
+                        sum += dataArray[i];
+                    }
+                    let averageVolume = sum / bufferLength;
+
+                    if (averageVolume > 65) { 
+                        candleBox.classList.add('blown-out');
+                        
+                        stream.getTracks().forEach(track => track.stop());
+                        audioContext.close();
+
+                        // Optional: You could raise the music volume here for a bigger celebration!
+                        bgMusic.volume = 0.7; 
+
+                        setTimeout(() => {
+                            candleBox.style.opacity = '0';
+                            title.style.opacity = '0';
+                            
+                            setTimeout(() => {
+                                candleBox.style.display = 'none';
+                                title.style.display = 'none';
+                                body.classList.add('celebrate');
+                                surpriseContainer.classList.add('show');
+                            }, 500);
+                        }, 400);
+                        
+                        return; 
+                    }
+                    requestAnimationFrame(checkBlow);
+                }
+                checkBlow();
+
+            } catch (err) {
+                alert("Microphone access is required!");
+                console.error(err);
+            }
+        });
+    </script>
+</body>
+</html>
