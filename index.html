@@ -203,7 +203,7 @@
                     }
                     let averageVolume = sum / bufferLength;
 
-                    if (averageVolume > 65) { 
+                    if (averageVolume > 25) { 
                         candleBox.classList.add('blown-out');
                         
                         stream.getTracks().forEach(track => track.stop());
